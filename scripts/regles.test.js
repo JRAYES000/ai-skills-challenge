@@ -5,9 +5,9 @@ const R = require('./regles.js');
 
 const ROOT = path.join(__dirname, '..');
 const config = R.loadChallenge('instagram-prospection-naturo', ROOT);
-const body = (fiche) =>
-  `### Épreuve\n\ninstagram-prospection-naturo — Agent de prospection Instagram (École Naturo)\n\n### Fiche claudepartners.fr\n\n${fiche}\n\n### Règlement\n\n- [X] J'accepte`;
-const form = R.parseForm(body('https://claudepartners.fr/prestataires/jean-dupont/'));
+const body = (fiche, label = 'Fiche aiskills-agency.fr') =>
+  `### Épreuve\n\ninstagram-prospection-naturo — Agent de prospection Instagram (École Naturo)\n\n### ${label}\n\n${fiche}\n\n### Règlement\n\n- [X] J'accepte`;
+const form = R.parseForm(body('https://aiskills-agency.fr/prestataires/jean-dupont/'));
 const inscrit = (number, author, fiche, extra = []) => ({ number, author, fiche, labels: ['inscrit', ...extra] });
 
 test('challenge config is loaded and valid', () => {
@@ -20,6 +20,15 @@ test('issue form is parsed', () => {
   assert.equal(form.challenge, 'instagram-prospection-naturo');
   assert.equal(form.fiche, 'jean-dupont');
   assert.equal(R.parseForm(body('https://exemple.com/x')).fiche, null);
+  assert.equal(R.parseForm(body('https://aiskills-agency.fr.exemple.com/prestataires/x/')).fiche, null);
+});
+
+test('registrations made with the former name are still recognised', () => {
+  const old = 'https://claudepartners.fr/prestataires/jean-dupont/';
+  assert.equal(R.parseForm(body(old, 'Fiche claudepartners.fr')).fiche, 'jean-dupont');
+  assert.equal(R.parseForm(body(old)).fiche, 'jean-dupont');
+  const existing = [inscrit(1, 'x', R.parseForm(body(old, 'Fiche claudepartners.fr')).fiche)];
+  assert.equal(R.decide({ config, form, author: 'y', existing, ficheStatus: 200 }).ok, false);
 });
 
 test('first registrations are accepted until 3 places', () => {

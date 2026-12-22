@@ -2,7 +2,7 @@
 
 ## Inscription
 
-- Ouverte à tout consultant qui a une fiche publiée sur claudepartners.fr.
+- Ouverte à tout consultant qui a une fiche publiée sur aiskills-agency.fr.
 - Une fiche et un compte GitHub = une place par épreuve.
 - 3 places par épreuve. Les places sont attribuées dans l'ordre d'arrivée des demandes.
 - Le délai court à partir de l'attribution de la place. Sans rendu valide à la date
@@ -41,15 +41,15 @@
 
 ## Récompenses
 
-- Épreuve réussie : badge **Claude Partners Certified · Professional** sur la fiche, comme
-  après le test Professional.
+- Épreuve réussie : **certificat de maîtrise de Claude Code, niveau 2**, sur la fiche,
+  comme après le test de niveau 2.
 - Les meilleurs rendus peuvent être invités à une journée d'essai payée **800 € HT** sur une
   mission réelle. Cette invitation n'est pas automatique.
 - La participation à l'épreuve n'est pas rémunérée.
 
 ## Droits sur les rendus
 
-En déposant un rendu, vous cédez à titre gratuit à Claude Partners, Claude Agency et
+En déposant un rendu, vous cédez à titre gratuit à AI Skills Agency et à
 École Naturo le droit d'utiliser, de modifier et de publier tout ou partie du rendu (code,
 textes, prompts, documents), pour tout usage et sans limite de durée. Vous restez libre de
 réutiliser votre propre travail.

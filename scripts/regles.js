@@ -2,7 +2,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const FICHE_RE = /^https?:\/\/(www\.)?claudepartners\.fr\/prestataires\/([a-z0-9-]+)\/?$/i;
+// The former domain still works: it redirects, and earlier registrations carry it.
+const FICHE_RE = /^https?:\/\/(www\.)?(?:aiskills-agency|claudepartners)\.fr\/prestataires\/([a-z0-9-]+)\/?$/i;
 const INACTIVE = ['expire', 'abandon'];
 
 function loadChallenge(slug, root = process.cwd()) {
@@ -27,7 +28,7 @@ function parseFields(body) {
 function parseForm(body) {
   const out = parseFields(body);
   const challenge = (out['Épreuve'] || '').split(/\s/)[0];
-  const ficheUrl = (out['Fiche claudepartners.fr'] || '').trim();
+  const ficheUrl = (out['Fiche aiskills-agency.fr'] || out['Fiche claudepartners.fr'] || '').trim();
   const m = ficheUrl.match(FICHE_RE);
   return { challenge, ficheUrl, fiche: m ? m[2].toLowerCase() : null };
 }
@@ -49,11 +50,11 @@ function decide({ config, form, author, existing, ficheStatus }) {
   if (!form.fiche) {
     return {
       ok: false,
-      raison: 'Le lien de fiche doit avoir la forme https://claudepartners.fr/prestataires/votre-slug/.',
+      raison: 'Le lien de fiche doit avoir la forme https://aiskills-agency.fr/prestataires/votre-slug/.',
     };
   }
   if (ficheStatus === 404) {
-    return { ok: false, raison: "Cette fiche n'est pas publiée sur claudepartners.fr." };
+    return { ok: false, raison: "Cette fiche n'est pas publiée sur aiskills-agency.fr." };
   }
   const active = existing.filter(isActive);
   if (active.some((i) => i.author.toLowerCase() === author.toLowerCase())) {

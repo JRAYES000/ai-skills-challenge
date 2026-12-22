@@ -165,7 +165,7 @@ async function callBanc(app, slug, bancFile) {
   try {
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'User-Agent': 'claude-partners-challenge-robot' },
+      headers: { 'Content-Type': 'application/json', 'User-Agent': 'ai-skills-challenge-robot' },
       body: JSON.stringify({ commentaires }),
       signal: AbortSignal.timeout(120000),
     });

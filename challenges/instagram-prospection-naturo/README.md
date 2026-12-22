@@ -4,9 +4,9 @@
 
 | Places | Durée | Réussite | Récompense |
 |---|---|---|---|
-| 3 | 14 jours | 70/100 | Badge Claude Partners Certified · Professional |
+| 3 | 14 jours | 70/100 | Certificat de maîtrise de Claude Code, niveau 2 |
 
-[S'inscrire](https://github.com/JRAYES000/claude-partners-challenge/issues/new?template=inscription.yml)
+[S'inscrire](https://github.com/JRAYES000/ai-skills-challenge/issues/new?template=inscription.yml)
 
 ## Le client et son problème
 
@@ -24,7 +24,7 @@ du compte compte autant que la qualité des messages.**
 
 ## Pourquoi cette épreuve
 
-Quand une entreprise est prête à payer un projet IA, Claude Agency reçoit une centaine de
+Quand une entreprise est prête à payer un projet IA, AI Skills Agency reçoit une centaine de
 profils. Ce cas concret sert à sélectionner les meilleurs.
 
 1. L'épreuve, gratuite et non rémunérée.
@@ -32,8 +32,8 @@ profils. Ce cas concret sert à sélectionner les meilleurs.
    pas automatique.
 3. La mission complète.
 
-Une épreuve réussie donne aussi le badge Claude Partners Certified · Professional sur votre
-fiche [claudepartners.fr](https://claudepartners.fr/prestataires/), sans passer le test payant.
+Une épreuve réussie donne aussi le certificat de maîtrise de Claude Code, niveau 2, sur votre
+fiche [AI Skills Agency](https://aiskills-agency.fr/prestataires/), sans passer le test payant.
 
 ## Ce que l'école a déjà appris
 
@@ -216,7 +216,7 @@ après la date limite. Inutile d'apprendre les 48 commentaires publics par cœur
 
 ## Le rendu
 
-Il se dépose par le [formulaire de rendu](https://github.com/JRAYES000/claude-partners-challenge/issues/new?template=rendu.yml),
+Il se dépose par le [formulaire de rendu](https://github.com/JRAYES000/ai-skills-challenge/issues/new?template=rendu.yml),
 sans fork ni git, avec trois liens :
 
 - **l'application** en ligne, en https ;
@@ -252,7 +252,7 @@ Réussite à **70/100**. Une faute éliminatoire (voir l'encadré plus haut) don
 
 ## Pour participer
 
-Il faut une fiche publiée sur claudepartners.fr. Le lien « S'inscrire », en haut de cette page,
+Il faut une fiche publiée sur aiskills-agency.fr. Le lien « S'inscrire », en haut de cette page,
 ouvre la demande d'inscription. Le robot répond en une minute : place attribuée ou épreuve
 complète. Les 14 jours courent à partir de l'attribution de la place.
 

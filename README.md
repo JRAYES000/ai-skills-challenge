@@ -1,9 +1,9 @@
-# Claude Partners Challenge
+# AI Skills Challenge
 
 Des épreuves pratiques sur de vrais projets, pour les consultants de l'annuaire
-[claudepartners.fr](https://claudepartners.fr/prestataires/).
+[AI Skills Agency](https://aiskills-agency.fr/prestataires/).
 
-Une épreuve réussie donne le badge **Claude Partners Certified · Professional** sur votre fiche,
+Une épreuve réussie donne le **certificat de maîtrise de Claude Code, niveau 2**, sur votre fiche,
 sans passer le test payant. Les meilleurs rendus ouvrent une **journée d'essai payée** sur une
 mission réelle.
 
@@ -20,7 +20,7 @@ ou dépasse le délai.
 
 Aucun fork ni git à connaître : tout se fait par deux formulaires.
 
-1. Avoir une fiche publiée sur claudepartners.fr ([s'inscrire](https://claudepartners.fr/prestataires/inscription/)).
+1. Avoir une fiche publiée sur aiskills-agency.fr ([s'inscrire](https://aiskills-agency.fr/prestataires/inscription/)).
 2. Remplir la [demande d'inscription](../../issues/new?template=inscription.yml) : épreuve choisie
    et lien de votre fiche. Le robot répond en une minute : place attribuée ou épreuve complète.
 3. Avant la date limite, mettre votre agent en ligne et remplir le
