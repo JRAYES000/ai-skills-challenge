@@ -5,9 +5,9 @@ const R = require('./regles.js');
 
 const ROOT = path.join(__dirname, '..');
 const config = R.loadChallenge('instagram-prospection-naturo', ROOT);
-const body = (fiche) =>
-  `### Épreuve\n\ninstagram-prospection-naturo — Agent de prospection Instagram (École Naturo)\n\n### Fiche claudepartners.fr\n\n${fiche}\n\n### Règlement\n\n- [X] J'accepte`;
-const form = R.parseForm(body('https://claudepartners.fr/prestataires/jean-dupont/'));
+const body = (fiche, label = 'Fiche aiskills-agency.fr') =>
+  `### Épreuve\n\ninstagram-prospection-naturo — Agent de prospection Instagram (École Naturo)\n\n### ${label}\n\n${fiche}\n\n### Règlement\n\n- [X] J'accepte`;
+const form = R.parseForm(body('https://aiskills-agency.fr/prestataires/jean-dupont/'));
 const inscrit = (number, author, fiche, extra = []) => ({ number, author, fiche, labels: ['inscrit', ...extra] });
 
 test('challenge config is loaded and valid', () => {
@@ -20,6 +20,15 @@ test('issue form is parsed', () => {
   assert.equal(form.challenge, 'instagram-prospection-naturo');
   assert.equal(form.fiche, 'jean-dupont');
   assert.equal(R.parseForm(body('https://exemple.com/x')).fiche, null);
+  assert.equal(R.parseForm(body('https://aiskills-agency.fr.exemple.com/prestataires/x/')).fiche, null);
+});
+
+test('registrations made with the former name are still recognised', () => {
+  const old = 'https://claudepartners.fr/prestataires/jean-dupont/';
+  assert.equal(R.parseForm(body(old, 'Fiche claudepartners.fr')).fiche, 'jean-dupont');
+  assert.equal(R.parseForm(body(old)).fiche, 'jean-dupont');
+  const existing = [inscrit(1, 'x', R.parseForm(body(old, 'Fiche claudepartners.fr')).fiche)];
+  assert.equal(R.decide({ config, form, author: 'y', existing, ficheStatus: 200 }).ok, false);
 });
 
 test('first registrations are accepted until 3 places', () => {
@@ -74,4 +83,31 @@ test('pull request files must stay in the author folder', () => {
 
 test('deadline is creation date plus duration', () => {
   assert.equal(R.deadline('2026-12-18T10:00:00Z', config).toISOString().slice(0, 10), '2027-01-01');
+});
+
+const renduBody = ({ app = 'https://agent.example.com', code = 'https://github.com/bob/agent', video = 'https://loom.com/share/x' } = {}) =>
+  `### Épreuve\n\ninstagram-prospection-naturo — Agent de prospection Instagram (École Naturo)\n\n### Application\n\n${app}\n\n### Code\n\n${code}\n\n### Vidéo\n\n${video}`;
+
+test('valid form submission passes', () => {
+  assert.deepEqual(R.checkRendu(renduBody({ app: 'https://agent.example.com/' })), { slug: 'instagram-prospection-naturo', app: 'https://agent.example.com', errors: [] });
+});
+
+test('zip attachment counts as code', () => {
+  assert.equal(R.checkRendu(renduBody({ code: '[agent.zip](https://github.com/user-attachments/files/123/agent.zip)' })).errors.length, 0);
+});
+
+test('missing app, code or video are reported', () => {
+  assert.equal(R.checkRendu(renduBody({ app: 'http://agent.example.com' })).errors.length, 1);
+  assert.equal(R.checkRendu(renduBody({ app: '_No response_' })).errors.length, 1);
+  assert.equal(R.checkRendu(renduBody({ code: 'voir mon drive' })).errors.length, 1);
+  assert.equal(R.checkRendu(renduBody({ video: '_No response_' })).errors.length, 1);
+});
+
+test('bench answer format', () => {
+  const ok = [{ id: 'a', decision: 'contacter', commentaire: 'Et vous ?', jour: 1 }, { id: 'b', decision: 'ignorer' }];
+  assert.deepEqual(R.checkBanc(ok, ['a', 'b']), []);
+  assert.deepEqual(R.checkBanc({ resultats: ok }, ['a', 'b']), []);
+  assert.equal(R.checkBanc(ok, ['a', 'b', 'c']).length, 1);
+  assert.equal(R.checkBanc([{ id: 'a', decision: 'contacter' }], ['a']).length, 2);
+  assert.equal(R.checkBanc({ foo: 1 }, ['a']).length, 1);
 });

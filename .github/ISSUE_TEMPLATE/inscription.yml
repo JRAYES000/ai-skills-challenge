@@ -19,9 +19,9 @@ body:
   - type: input
     id: fiche
     attributes:
-      label: Fiche claudepartners.fr
+      label: Fiche aiskills-agency.fr
       description: Lien de votre fiche publiée
-      placeholder: https://claudepartners.fr/prestataires/votre-slug/
+      placeholder: https://aiskills-agency.fr/prestataires/votre-slug/
     validations:
       required: true
   - type: checkboxes

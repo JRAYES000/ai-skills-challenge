@@ -1,5 +1,7 @@
 // GitHub glue, called from actions/github-script.
 const R = require('./regles.js');
+const fs = require('fs');
+const path = require('path');
 
 const fmt = (d) => d.toISOString().slice(0, 10);
 
@@ -103,10 +105,22 @@ async function abandon({ github, context }) {
   await github.rest.issues.update({ ...repo, issue_number: issue.number, state: 'closed', state_reason: 'not_planned' });
 }
 
-async function rendu({ github, context }) {
+// The PR number comes from an untrusted artifact: it only counts if the PR head matches the run.
+async function renduDepuisSignal({ github, context, number, headSha }) {
+  if (!Number.isInteger(number) || number < 1) return;
+  const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: number });
+  if (pr.head.sha !== headSha || pr.state !== 'open') return;
+  await rendu({ github, context, pr });
+}
+
+async function rendu({ github, context, pr }) {
   const repo = context.repo;
-  const pr = context.payload.pull_request;
   const author = pr.user.login;
+  if (process.env.RENDU_PAR_PR !== 'oui') {
+    await github.rest.issues.addLabels({ ...repo, issue_number: pr.number, labels: ['rendu-invalide'] });
+    await comment(github, repo, pr.number, `@${author}, les rendus ne passent plus par pull request : déposez l'adresse de votre application avec le [formulaire de rendu](https://github.com/${repo.owner}/${repo.repo}/issues/new?template=rendu.yml).`);
+    return;
+  }
   const files = (await github.paginate(github.rest.pulls.listFiles, { ...repo, pull_number: pr.number, per_page: 100 })).map(
     (f) => f.filename,
   );
@@ -143,6 +157,63 @@ async function rendu({ github, context }) {
   await comment(github, repo, pr.number, `Rendu conforme, rattaché à l'inscription #${inscriptionIssue.number}. Il sera noté après la date limite.`);
 }
 
+// Sends the public bench to <app>/api/banc and checks the answer format.
+async function callBanc(app, slug, bancFile) {
+  const file = path.join(process.cwd(), 'challenges', slug, bancFile);
+  const commentaires = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const url = `${app}/api/banc`;
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'User-Agent': 'ai-skills-challenge-robot' },
+      body: JSON.stringify({ commentaires }),
+      signal: AbortSignal.timeout(120000),
+    });
+    if (!res.ok) return [`\`POST ${url}\` a répondu HTTP ${res.status}.`];
+    let data;
+    try { data = await res.json(); } catch { return [`\`POST ${url}\` n'a pas renvoyé de JSON.`]; }
+    return R.checkBanc(data, commentaires.map((c) => c.id)).map((e) => `Banc d'essai : ${e}`);
+  } catch (e) {
+    return [`\`POST ${url}\` est injoignable ou a mis plus de 2 minutes (${e.name}).`];
+  }
+}
+
+// Submission through the "Rendu" issue form: no fork, no git.
+async function renduFormulaire({ github, context }) {
+  const repo = context.repo;
+  const issue = context.payload.issue;
+  const author = issue.user.login;
+  const { slug, app, errors } = R.checkRendu(issue.body);
+  const config = R.loadChallenge(slug);
+  let inscriptionIssue = null;
+  if (!config) errors.unshift(`L'épreuve \`${slug}\` n'existe pas.`);
+  else {
+    if (config.banc && !errors.some((e) => e.includes('Application'))) {
+      errors.push(...(await callBanc(app, slug, config.banc)));
+    }
+    const mine = (await listChallengeIssues(github, repo, slug)).filter(
+      (i) => i.author.toLowerCase() === author.toLowerCase() && R.isActive(i) && i.labels.includes('inscrit'),
+    );
+    inscriptionIssue = mine[0] || null;
+    if (!inscriptionIssue) errors.unshift(`@${author} n'a pas de place active sur cette épreuve : inscrivez-vous d'abord.`);
+    else if (new Date() > R.deadline(inscriptionIssue.created_at, config)) errors.push('La date limite est dépassée.');
+  }
+
+  const current = R.labelsOf(issue);
+  for (const name of ['rendu-valide', 'rendu-invalide'].filter((l) => current.includes(l))) {
+    await github.rest.issues.removeLabel({ ...repo, issue_number: issue.number, name });
+  }
+  if (errors.length) {
+    await github.rest.issues.addLabels({ ...repo, issue_number: issue.number, labels: ['rendu-invalide'] });
+    await comment(github, repo, issue.number, ['Rendu non conforme :', '', ...errors.map((e) => `- ${e}`), '', 'Modifiez cette demande (bouton « … » puis « Edit ») : le robot revérifie aussitôt.'].join('\n'));
+    return;
+  }
+  await github.rest.issues.addLabels({ ...repo, issue_number: issue.number, labels: ['rendu-valide', `challenge:${slug}`] });
+  await github.rest.issues.update({ ...repo, issue_number: issue.number, title: `Rendu : ${slug} — ${author}` });
+  await github.rest.issues.addLabels({ ...repo, issue_number: inscriptionIssue.number, labels: ['rendu'] });
+  await comment(github, repo, issue.number, `Rendu conforme : l'application répond au banc d'essai. Rattaché à l'inscription #${inscriptionIssue.number}. Gardez l'application en ligne jusqu'à la note : le jury lui enverra un lot caché. Vous pouvez modifier le rendu jusqu'à la date limite.`);
+}
+
 async function expiration({ github, context }) {
   const repo = context.repo;
   const issues = await github.paginate(github.rest.issues.listForRepo, { ...repo, labels: 'inscrit', state: 'open', per_page: 100 });
@@ -158,4 +229,4 @@ async function expiration({ github, context }) {
   }
 }
 
-module.exports = { inscription, abandon, rendu, expiration };
+module.exports = { inscription, abandon, rendu, renduDepuisSignal, renduFormulaire, expiration };
